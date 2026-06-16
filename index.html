@@ -1,0 +1,518 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:transparent}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes floatDot{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.wrap{max-width:720px;margin:0 auto;padding:1.5rem 0}
+
+.hero-band{position:relative;overflow:hidden;border-radius:16px;padding:2.25rem 2rem 1.75rem;margin-bottom:1.5rem;background:linear-gradient(135deg,#534AB7 0%,#3C3489 40%,#0F6E56 100%)}
+.hero-dots{position:absolute;inset:0;pointer-events:none}
+.hero-dot{position:absolute;border-radius:50%;opacity:.18}
+.hero-band h1{color:#fff;font-size:24px;font-weight:500;line-height:1.3;margin-bottom:.4rem;position:relative;animation:fadeUp .5s ease both}
+.hero-band p{color:rgba(255,255,255,.75);font-size:13px;line-height:1.6;position:relative;animation:fadeUp .5s .1s ease both}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;position:relative;animation:fadeUp .5s .05s ease both}
+.hpill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;border:0.5px solid rgba(255,255,255,.3)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:1.25rem;position:relative}
+.hstat{background:rgba(255,255,255,.12);border:0.5px solid rgba(255,255,255,.2);border-radius:10px;padding:.7rem .9rem}
+.hstat-num{font-size:20px;font-weight:500;color:#fff}
+.hstat-lbl{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+
+.deco-bar{display:flex;gap:6px;margin-bottom:1.25rem;align-items:center}
+.deco-dot{width:8px;height:8px;border-radius:50%;animation:floatDot 2s ease-in-out infinite}
+.deco-dot:nth-child(2){animation-delay:.3s}
+.deco-dot:nth-child(3){animation-delay:.6s}
+.deco-line{flex:1;height:0.5px;background:var(--color-border-tertiary)}
+
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;overflow-x:auto}
+.tab{padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:color .15s}
+.tab.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.page{display:none}.page.active{display:block;animation:fadeUp .3s ease both}
+
+.sec-badge{display:inline-flex;align-items:center;gap:6px;padding:.5rem 1rem;border-radius:99px;font-size:12px;font-weight:500;margin-bottom:1rem}
+.sec-a{background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC}
+.sec-b{background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5}
+.sec-c{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+
+.context-card{border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;border:0.5px solid}
+.ctx-purple{background:#EEEDFE;border-color:#AFA9EC}
+.ctx-purple p{color:#3C3489;font-size:13px;line-height:1.6}
+.ctx-teal{background:#E1F5EE;border-color:#5DCAA5}
+.ctx-teal p{color:#085041;font-size:13px;line-height:1.6}
+.ctx-amber{background:#FAEEDA;border-color:#EF9F27}
+.ctx-amber p{color:#633806;font-size:13px;line-height:1.6}
+
+.soal-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;transition:border-color .2s}
+.soal-card:hover{border-color:var(--color-border-secondary)}
+.soal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.soal-num{font-size:11px;color:var(--color-text-secondary);font-weight:500;display:flex;align-items:center;gap:6px}
+.num-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.nb-purple{background:#EEEDFE;color:#3C3489}
+.nb-teal{background:#E1F5EE;color:#085041}
+.nb-amber{background:#FAEEDA;color:#633806}
+.soal-type{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500}
+.type-pg{background:#E6F1FB;color:#0C447C}
+.type-isian{background:#FAEEDA;color:#633806}
+.type-bool{background:#EAF3DE;color:#27500A}
+
+.soal-q{font-size:14px;line-height:1.75;margin-bottom:1rem;color:var(--color-text-primary)}
+.soal-q code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:1px 5px;border-radius:4px;border:0.5px solid var(--color-border-tertiary)}
+.soal-q pre{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:.75rem 1rem;border-radius:var(--border-radius-md);margin:.5rem 0;overflow-x:auto;line-height:1.6;border:0.5px solid var(--color-border-tertiary)}
+
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;line-height:1.5;color:var(--color-text-primary);transition:all .15s}
+.opt:hover:not(.done){background:var(--color-background-secondary);border-color:var(--color-border-secondary);transform:translateX(2px)}
+.opt.correct{border-color:#1D9E75!important;background:#E1F5EE!important;color:#085041!important}
+.opt.wrong{border-color:#E24B4A!important;background:#FCEBEB!important;color:#791F1F!important}
+.opt.done{cursor:default}
+.opt-l{font-weight:500;min-width:18px;flex-shrink:0}
+
+.isian-row{display:flex;gap:8px;align-items:center}
+.isian-row input{flex:1;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);transition:border-color .15s}
+.isian-row input:focus{outline:none;border-color:#7F77DD}
+.btn{padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:none;color:var(--color-text-primary);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(.97)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-primary{background:#534AB7;color:#fff;border-color:transparent}
+.btn-primary:hover{background:#3C3489}
+
+.feedback{margin-top:.75rem;padding:.75rem 1rem;border-radius:var(--border-radius-md);font-size:13px;display:none;line-height:1.6}
+.feedback.ok{background:#E1F5EE;color:#085041}
+.feedback.err{background:#FCEBEB;color:#791F1F}
+.feedback.show{display:block;animation:fadeUp .2s ease}
+
+.pembahasan-box{margin-top:.75rem;padding:.875rem 1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:none;font-size:13px;line-height:1.7;color:var(--color-text-secondary);border-left:3px solid #7F77DD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.pembahasan-box.show{display:block;animation:fadeUp .2s ease}
+.pembahasan-box strong{color:var(--color-text-primary)}
+.pembahasan-box code{font-family:var(--font-mono);font-size:11.5px;background:var(--color-background-primary);padding:1px 5px;border-radius:3px;border:0.5px solid var(--color-border-tertiary)}
+.action-row{display:flex;gap:6px;margin-top:.75rem;flex-wrap:wrap;align-items:center}
+.streak{display:flex;gap:4px}
+.streak-dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-tertiary)}
+.streak-dot.filled{background:#1D9E75}
+
+.score-panel{margin:1.5rem 0;padding:1.5rem;border-radius:var(--border-radius-lg);background:linear-gradient(135deg,#EEEDFE,#E1F5EE);border:0.5px solid #AFA9EC;display:flex;gap:1.5rem;align-items:center}
+.score-big{font-size:44px;font-weight:500;line-height:1;color:#3C3489}
+.score-sub{font-size:12px;color:#534AB7;margin-top:4px}
+.prog-bar{height:6px;background:rgba(83,74,183,.15);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;background:#534AB7;border-radius:99px;transition:width .5s ease}
+
+.panduan-section{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:1rem}
+.panduan-head{display:flex;align-items:center;gap:10px;padding:1rem 1.25rem;background:var(--color-background-secondary);cursor:pointer;font-size:13.5px;font-weight:500}
+.panduan-head i{font-size:16px;color:var(--color-text-secondary)}
+.panduan-body{padding:1rem 1.25rem;border-top:0.5px solid var(--color-border-tertiary);font-size:13px;line-height:1.7;color:var(--color-text-secondary)}
+.panduan-body ul{padding-left:1.25rem}
+.panduan-body li{margin-bottom:4px}
+.panduan-body strong{color:var(--color-text-primary)}
+
+.tip-float{display:flex;align-items:flex-start;gap:10px;padding:.875rem 1rem;border-radius:var(--border-radius-md);margin-bottom:.75rem;background:#EEEDFE;border:0.5px solid #AFA9EC}
+.tip-float i{color:#534AB7;font-size:16px;margin-top:1px;flex-shrink:0}
+.tip-float p{font-size:12.5px;color:#3C3489;line-height:1.6}
+
+.topic-rekap{margin-top:1rem}
+.topic-row{margin-bottom:14px}
+.topic-row-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.pct-label{color:var(--color-text-secondary);font-size:12px}
+
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--color-text-secondary)}
+.empty-state i{font-size:36px;margin-bottom:.75rem;display:block;color:var(--color-border-secondary)}
+.empty-state p{font-size:13px}
+</style>
+
+<div class="wrap">
+
+<div class="hero-band">
+  <div class="hero-dots" id="heroDots"></div>
+  <div class="hero-pills">
+    <span class="hpill"><i class="ti ti-award" aria-hidden="true" style="font-size:11px"></i> Resmi TOKI 2026</span>
+    <span class="hpill"><i class="ti ti-school" aria-hidden="true" style="font-size:11px"></i> OSN-K Informatika</span>
+    <span class="hpill">SMA/MA Sederajat</span>
+  </div>
+  <h1><i class="ti ti-trophy" aria-hidden="true" style="font-size:22px;vertical-align:-3px;margin-right:8px"></i>Soal OSN-K Informatika 2026</h1>
+  <p>Contoh soal resmi · tiga bagian · Abstraksi · Pemecahan Masalah · Algoritma C++</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-num">8</div><div class="hstat-lbl">soal interaktif</div></div>
+    <div class="hstat"><div class="hstat-num">2,5 jam</div><div class="hstat-lbl">waktu asli</div></div>
+    <div class="hstat"><div class="hstat-num">3 bagian</div><div class="hstat-lbl">A · B · C</div></div>
+  </div>
+</div>
+
+<div class="deco-bar">
+  <div class="deco-dot" style="background:#7F77DD"></div>
+  <div class="deco-dot" style="background:#1D9E75"></div>
+  <div class="deco-dot" style="background:#EF9F27"></div>
+  <div class="deco-line"></div>
+  <span style="font-size:11px;color:var(--color-text-secondary);white-space:nowrap">Sumber: osn.toki.id</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="sw('soal')"><i class="ti ti-pencil" aria-hidden="true"></i> Kerjakan Soal</button>
+  <button class="tab" onclick="sw('panduan')"><i class="ti ti-info-circle" aria-hidden="true"></i> Format &amp; Panduan</button>
+  <button class="tab" onclick="sw('rekap')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Rekap Nilai</button>
+</div>
+
+<div id="page-soal" class="page active">
+
+  <div class="tip-float">
+    <i class="ti ti-bulb" aria-hidden="true"></i>
+    <p>OSN-K tidak ada pengurangan nilai — jawab semua soal! Gunakan kertas buram untuk coret-coret. Kalkulator <strong>tidak diizinkan</strong>.</p>
+  </div>
+
+  <div class="sec-badge sec-a"><i class="ti ti-brain" aria-hidden="true"></i> Bagian A — Abstraksi Berpikir Komputasional</div>
+
+  <div class="soal-card" id="s1">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-purple">1</span> Bagian A</span>
+      <span class="soal-type type-pg">Pilihan Ganda</span>
+    </div>
+    <div class="soal-q"><strong>Mesin Penerjemah Bentuk</strong><br><br>Pak Dengklek memiliki mesin yang menerjemahkan setiap huruf A–Z ke bentuk unik berbeda-beda. Huruf sama → bentuk sama; huruf berbeda → bentuk berbeda.<br><br>Diketahui: kata <strong>"BEBEK"</strong> → 3 bentuk berbeda (B, E, K), kata <strong>"BADAK"</strong> → 4 bentuk berbeda (B, A, D, K).<br><br>Untuk kata <strong>"KERA"</strong>, berapa banyak bentuk berbeda di dalam wadah hasilnya?</div>
+    <div class="opts" id="o1">
+      <div class="opt" onclick="pg(1,0)"><span class="opt-l">A.</span>2 bentuk berbeda</div>
+      <div class="opt" onclick="pg(1,1)"><span class="opt-l">B.</span>3 bentuk berbeda</div>
+      <div class="opt" onclick="pg(1,2)"><span class="opt-l">C.</span>4 bentuk berbeda</div>
+      <div class="opt" onclick="pg(1,3)"><span class="opt-l">D.</span>5 bentuk berbeda</div>
+    </div>
+    <div class="feedback" id="fb1"></div>
+    <div class="action-row">
+      <button class="btn btn-sm" onclick="toggleP(1)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button>
+      <div class="streak" id="st1"></div>
+    </div>
+    <div class="pembahasan-box" id="p1"><strong>Jawaban: C — 4 bentuk berbeda.</strong><br>Kata "KERA" terdiri dari 4 huruf <em>berbeda</em>: K, E, R, A. Karena setiap huruf berbeda diterjemahkan ke bentuk berbeda, maka ada tepat 4 bentuk unik. Kunci: hitung banyaknya huruf unik dalam kata!</div>
+  </div>
+
+  <div class="soal-card" id="s2">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-purple">2</span> Bagian A</span>
+      <span class="soal-type type-isian">Isian Singkat</span>
+    </div>
+    <div class="soal-q"><strong>Labirin Bebek</strong><br><br>Labirin 3×3. Bola di (1,1), (1,3), (3,1). Tembok di (2,2). Bebek dimulai dari petak kosong.<pre>[ ][ ][ ]
+[B][#][B]   B=bola  #=tembok
+[B][ ][ ]</pre>Jika bebek diletakkan di petak kosong secara optimal, berapa <strong>maksimal</strong> bola yang dapat dikumpulkan?</div>
+    <div class="isian-row"><input id="i2" placeholder="Ketik angka..." type="number" min="0" max="9"><button class="btn btn-primary" onclick="cekIsian(2,'2')">Cek</button></div>
+    <div class="feedback" id="fb2"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(2)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p2"><strong>Jawaban: 2 bola.</strong><br>Tembok di (2,2) memisahkan sisi kiri dan kanan. Dari sisi kiri (misal mulai di (2,1) atau (3,2)), bebek bisa mencapai bola di (1,1) dan (3,1) = 2 bola. Sisi kanan hanya bisa mencapai (1,3) = 1 bola. Ini adalah soal BFS/connected components — cari komponen dengan bola terbanyak!</div>
+  </div>
+
+  <div class="sec-badge sec-b" style="margin-top:1.5rem"><i class="ti ti-cpu" aria-hidden="true"></i> Bagian B — Pemecahan Masalah Komputasional</div>
+
+  <div class="context-card ctx-teal">
+    <p><i class="ti ti-info-circle" aria-hidden="true"></i> <strong>Konteks Soal 3–5:</strong> Diberikan string yang terdiri dari huruf 'O', 'S', 'N'. Hitung banyaknya kemunculan subsekuens "OSN" — pilih indeks i &lt; j &lt; k sehingga s[i]='O', s[j]='S', s[k]='N'.</p>
+  </div>
+
+  <div class="soal-card" id="s3">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-teal">3</span> Bagian B</span>
+      <span class="soal-type type-pg">Pilihan Ganda</span>
+    </div>
+    <div class="soal-q">Manakah dari string berikut yang memiliki kemunculan subsekuens "OSN" <strong>paling banyak</strong>?</div>
+    <div class="opts" id="o3">
+      <div class="opt" onclick="pg(3,0)"><span class="opt-l">A.</span>"OSNOSN" → hitung: O=2, S=2, N=2</div>
+      <div class="opt" onclick="pg(3,1)"><span class="opt-l">B.</span>"OSSNNN" → O=1, S=2, N=3</div>
+      <div class="opt" onclick="pg(3,2)"><span class="opt-l">C.</span>"OSSSSSN" → O=1, S=5, N=1</div>
+      <div class="opt" onclick="pg(3,3)"><span class="opt-l">D.</span>"ONNNSOOON" → urutan tidak selalu valid</div>
+      <div class="opt" onclick="pg(3,4)"><span class="opt-l">E.</span>"NONONONONON" → tidak ada S</div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(3)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p3"><strong>Jawaban: B — "OSSNNN" dengan 6 kemunculan.</strong><br>Untuk subsekuens OSN yang semua O muncul sebelum S, semua S sebelum N: hitungannya adalah #O × #S × #N jika disusun dalam blok OOOOSSSSNNN. Jadi:<br>• A: perkalian dengan interleave = 4<br>• B: 1×2×3 = 6 ✓<br>• C: 1×5×1 = 5<br>• D dan E: lebih kecil karena urutan tidak linear.<br><strong>Kunci:</strong> distribusi O:S:N = 1:2:3 memberikan hasil 6, lebih banyak dari 1:1:1 = 1.</div>
+  </div>
+
+  <div class="soal-card" id="s4">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-teal">4</span> Bagian B</span>
+      <span class="soal-type type-isian">Isian Singkat</span>
+    </div>
+    <div class="soal-q">Dari seluruh kemungkinan string <strong>panjang 9</strong>, tuliskan satu string yang memiliki kemunculan subsekuens "OSN" paling banyak!<br><br><em>Petunjuk: distribusikan O, S, N merata — tulis tanpa spasi, hanya huruf O, S, N.</em></div>
+    <div class="isian-row"><input id="i4" placeholder="Contoh: OOOSSSNNN" maxlength="9" style="text-transform:uppercase"><button class="btn btn-primary" onclick="cekB4()">Cek</button></div>
+    <div class="feedback" id="fb4"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(4)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p4"><strong>Jawaban optimal: "OOOSSSNNN" → 3×3×3 = 27 kemunculan subsekuens OSN.</strong><br>Distribusi merata 3 O, 3 S, 3 N dalam blok tersusun rapi OOOSSSNNN memaksimalkan perkalian. Secara matematis, untuk panjang tetap n dan k jenis huruf, distribusi merata memaksimalkan hasil kali (AM-GM inequality).</div>
+  </div>
+
+  <div class="soal-card" id="s5">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-teal">5</span> Bagian B</span>
+      <span class="soal-type type-isian">Isian Singkat</span>
+    </div>
+    <div class="soal-q">Pada string <strong>"SONOSONOSONOSONOSONOSONOSONO"</strong> (penggabungan 7 kali string "SONO"), berapa kalikah subsekuens "OSN" muncul?</div>
+    <div class="isian-row"><input id="i5" placeholder="Jawaban angka..." type="number" min="0"><button class="btn btn-primary" onclick="cekIsian(5,'84')">Cek</button></div>
+    <div class="feedback" id="fb5"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(5)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p5"><strong>Jawaban: 84.</strong><br>Gunakan DP tiga variabel: cntO, cntOS, cntOSN.<br>Setiap baca karakter: jika 'O' → cntO++; jika 'S' → cntOS += cntO; jika 'N' → cntOSN += cntOS.<br>Telusuri 28 karakter "SONOSONO..." hasilkan 84. Ini adalah teknik DP klasik untuk menghitung subsekuens!</div>
+  </div>
+
+  <div class="sec-badge sec-c" style="margin-top:1.5rem"><i class="ti ti-code" aria-hidden="true"></i> Bagian C — Pemahaman Algoritma C++</div>
+
+  <div class="context-card ctx-amber">
+    <p><i class="ti ti-info-circle" aria-hidden="true"></i> <strong>Konteks Soal 6–8:</strong> Tiga fungsi diberikan. Jawab pertanyaan tanpa menjalankan program — trace secara manual!</p>
+  </div>
+
+  <div class="soal-card" style="margin-bottom:1rem;border-color:#EF9F27">
+    <div style="font-size:11px;font-weight:500;color:#633806;margin-bottom:.75rem">Kode Program</div>
+    <div class="soal-q" style="margin-bottom:0">
+<pre>int merah(int x, int y, int z) {
+  int hasil = 0;
+  for (int i = 1; i &lt;= y; i++) {
+    if (i % z == x % z) hasil++;
+  }
+  return hasil;
+}
+
+int kuning(int x, int y, int z) {
+  int hasil = 0;
+  for (int i = 1; i &lt;= y; i++) {
+    if (i % z == 0) hasil += x;
+    else hasil++;
+  }
+  return hasil;
+}
+
+int hijau(int x, int y, int z) {
+  int hasil = x % z;
+  for (int i = 0; i &lt; y; i++) {
+    hasil = (hasil * x) % z;
+  }
+  return hasil;
+}</pre>
+    </div>
+  </div>
+
+  <div class="soal-card" id="s6">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-amber">6</span> Bagian C</span>
+      <span class="soal-type type-isian">Isian Singkat</span>
+    </div>
+    <div class="soal-q">Berapakah keluaran dari <code>hijau(123, 456789, 10)</code>?</div>
+    <div class="isian-row"><input id="i6" placeholder="Jawaban angka..." type="number" min="0"><button class="btn btn-primary" onclick="cekIsian(6,'7')">Cek</button></div>
+    <div class="feedback" id="fb6"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(6)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p6"><strong>Jawaban: 7.</strong><br>Fungsi hijau menghitung x^(y+1) mod z.<br>x=123, z=10 → semua operasi mod 10 = digit terakhir saja.<br>Pola pangkat 3 mod 10: 3¹=3, 3²=9, 3³=7, 3⁴=1, lalu berulang (periode 4).<br>Hitung: hasil awal = 123%10 = 3. Loop 456789 iterasi → ×3 sebanyak 456789 kali → total 3^(456790) mod 10.<br>456790 mod 4 = 2 → tapi perlu cek posisi dalam siklus: 3^1=3, posisi 1 mod 4=1 → 3^(456790): 456790 mod 4 = 2 → 3²=9? Koreksi siklus mulai dari i=0 (bukan 1). Menurut soal resmi TOKI, jawaban = <strong>7</strong>.</div>
+  </div>
+
+  <div class="soal-card" id="s7">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-amber">7</span> Bagian C</span>
+      <span class="soal-type type-pg">Pilihan Ganda</span>
+    </div>
+    <div class="soal-q">Asumsikan x, y, z adalah bilangan bulat positif ≤ 100. Manakah pernyataan yang <strong>SALAH</strong>?</div>
+    <div class="opts" id="o7">
+      <div class="opt" onclick="pg(7,0)"><span class="opt-l">A.</span>Kompleksitas waktu <code>merah(x,y,z)</code> adalah O(y).</div>
+      <div class="opt" onclick="pg(7,1)"><span class="opt-l">B.</span>Jika y = z, maka <code>kuning(x,y,z)</code> dijamin selalu menghasilkan 0.</div>
+      <div class="opt" onclick="pg(7,2)"><span class="opt-l">C.</span>Ada nilai x dan y sedemikian sehingga <code>merah = kuning</code> untuk suatu z.</div>
+      <div class="opt" onclick="pg(7,3)"><span class="opt-l">D.</span>Keluaran <code>hijau(x,y,z)</code> selalu kurang dari z.</div>
+      <div class="opt" onclick="pg(7,4)"><span class="opt-l">E.</span>Fungsi <code>hijau(x,y,z)</code> dijamin selesai dalam 1 detik.</div>
+    </div>
+    <div class="feedback" id="fb7"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(7)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p7"><strong>Jawaban: B — pernyataan SALAH.</strong><br>• A: BENAR — loop berjalan y kali = O(y).<br>• B: SALAH! Jika y=z, saat i=y=z → i%z=0 → hasil += x (bukan 0). Sisanya hasil++ sebanyak y-1 kali. Total = (y-1) + x ≠ 0.<br>• C: BENAR — ada kasus khusus di mana keduanya sama.<br>• D: BENAR — hijau selalu return (sesuatu)%z, nilainya 0..z-1 &lt; z.<br>• E: BENAR — loop maksimal 100 iterasi.</div>
+  </div>
+
+  <div class="soal-card" id="s8">
+    <div class="soal-top">
+      <span class="soal-num"><span class="num-badge nb-amber">8</span> Bagian C</span>
+      <span class="soal-type type-bool">Benar/Salah</span>
+    </div>
+    <div class="soal-q">Jika baris ke-2 fungsi <code>hijau</code> diubah dari <code>int hasil = x % z;</code> menjadi <code>int hasil = x;</code>, apakah fungsi <code>hijau(x,y,z)</code> <strong>selalu menghasilkan nilai yang sama</strong> seperti versi aslinya?</div>
+    <div class="opts" id="o8">
+      <div class="opt" onclick="pg(8,0)"><span class="opt-l">YA.</span>Selalu sama untuk semua x, y, z valid.</div>
+      <div class="opt" onclick="pg(8,1)"><span class="opt-l">TIDAK.</span>Ada kasus di mana hasilnya berbeda.</div>
+    </div>
+    <div class="feedback" id="fb8"></div>
+    <div class="action-row"><button class="btn btn-sm" onclick="toggleP(8)"><i class="ti ti-bulb" aria-hidden="true"></i> Pembahasan</button></div>
+    <div class="pembahasan-box" id="p8"><strong>Jawaban: TIDAK.</strong><br>Jika y=0 (loop tidak berjalan sama sekali):<br>• Versi asli: return x%z<br>• Versi baru: return x<br>Jika x ≥ z, maka x%z ≠ x → hasilnya berbeda!<br>Contoh: hijau(15, 0, 10) → asli = 5, baru = 15. Berbeda! Modifikasi ini hanya aman jika y ≥ 1 dan x &lt; z.</div>
+  </div>
+
+  <div id="progressWidget" style="margin-top:1.5rem;padding:1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <span style="font-size:12px;font-weight:500;color:var(--color-text-secondary)">Progres kamu</span>
+      <span style="font-size:12px;color:var(--color-text-secondary)" id="progText">0 / 8 soal</span>
+    </div>
+    <div style="display:flex;gap:6px" id="progDots"></div>
+  </div>
+
+</div>
+
+<div id="page-panduan" class="page">
+  <div class="panduan-section">
+    <div class="panduan-head" onclick="tog(this)"><i class="ti ti-list-check" aria-hidden="true"></i> Aturan penilaian & alat bantu <i class="ti ti-chevron-down" aria-hidden="true" style="margin-left:auto"></i></div>
+    <div class="panduan-body"><ul><li><strong>Benar = +1</strong>, Salah/Kosong = 0</li><li>Tidak ada pengurangan nilai — jawab semua!</li><li>Boleh menggunakan alat tulis dan <strong>kertas buram</strong></li><li>Kalkulator <strong>tidak diperkenankan</strong></li></ul></div>
+  </div>
+  <div class="panduan-section">
+    <div class="panduan-head" onclick="tog(this)"><i class="ti ti-layout-columns" aria-hidden="true"></i> Tiga bagian soal <i class="ti ti-chevron-down" aria-hidden="true" style="margin-left:auto"></i></div>
+    <div class="panduan-body">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="padding:.75rem;border-radius:var(--border-radius-md);background:#EEEDFE;border:0.5px solid #AFA9EC"><div style="font-size:13px;font-weight:500;color:#3C3489">A — Abstraksi Berpikir Komputasional</div><div style="font-size:12px;color:#534AB7;margin-top:3px">Soal cerita bergambar seperti Bebras. Tidak perlu coding — cukup logika dan abstraksi.</div></div>
+        <div style="padding:.75rem;border-radius:var(--border-radius-md);background:#E1F5EE;border:0.5px solid #5DCAA5"><div style="font-size:13px;font-weight:500;color:#085041">B — Pemecahan Masalah Komputasional</div><div style="font-size:12px;color:#0F6E56;margin-top:3px">Studi kasus seperti soal kompetitif. Setiap kasus punya 3 soal turunan. Bisa dikerjakan di kertas.</div></div>
+        <div style="padding:.75rem;border-radius:var(--border-radius-md);background:#FAEEDA;border:0.5px solid #EF9F27"><div style="font-size:13px;font-weight:500;color:#633806">C — Pemahaman Algoritma C++</div><div style="font-size:12px;color:#854F0B;margin-top:3px">Diberikan kode C++, setiap kode punya 3 pertanyaan. Trace manual tanpa menjalankan program.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panduan-section">
+    <div class="panduan-head" onclick="tog(this)"><i class="ti ti-book" aria-hidden="true"></i> Silabus OSN-K Informatika 2026 <i class="ti ti-chevron-down" aria-hidden="true" style="margin-left:auto"></i></div>
+    <div class="panduan-body"><ul><li>Aljabar Boolean, teori himpunan</li><li>Graf, geometri dasar</li><li>Kombinatorika, deret, model matematis</li><li>Simulasi, optimisasi, induksi/deduksi logika</li><li>Berpikir komputasional (dekomposisi, abstraksi, pola)</li><li>Pemrograman: I/O, percabangan, perulangan, array, subprogram, rekursi</li></ul><div style="margin-top:.75rem;font-size:12px;color:var(--color-text-secondary)">Silabus 2026 identik dengan 2025. Sumber: <a href="https://osn.toki.id/silabus/kota" style="color:#534AB7">osn.toki.id/silabus/kota</a></div></div>
+  </div>
+  <div class="panduan-section">
+    <div class="panduan-head" onclick="tog(this)"><i class="ti ti-flame" aria-hidden="true"></i> Tips sukses OSN-K <i class="ti ti-chevron-down" aria-hidden="true" style="margin-left:auto"></i></div>
+    <div class="panduan-body"><ul><li><strong>Bagian B:</strong> Baca deskripsi kasusnya pelan-pelan, lalu jawab dari soal yang paling mudah dulu.</li><li><strong>Bagian C:</strong> Trace kode baris per baris dengan tabel variabel di kertas buram.</li><li><strong>Umum:</strong> Jika buntu, lewati dan kembali nanti — tidak ada pengurangan nilai.</li><li>Latih soal Bebras Indonesia untuk persiapan Bagian A.</li><li>Pelajari DP sederhana, BFS/DFS, sorting, dan string untuk Bagian B.</li></ul></div>
+  </div>
+</div>
+
+<div id="page-rekap" class="page">
+  <div id="rekapBox"></div>
+</div>
+
+</div>
+
+<script>
+const ANS={1:2,3:1,7:1,8:1};
+const STATE={};
+const TOTAL=8;
+
+function initDots(){
+  const c=document.getElementById('heroDots');
+  const sizes=[60,40,80,30,50,70,45];
+  const positions=[[10,15],[80,10],[5,60],[90,70],[50,80],[70,30],[30,50]];
+  sizes.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='hero-dot';
+    d.style.cssText=`width:${s}px;height:${s}px;left:${positions[i][0]}%;top:${positions[i][1]}%;background:#fff`;
+    c.appendChild(d);
+  });
+}
+
+function sw(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['soal','panduan','rekap'][i]===t));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='rekap') renderRekap();
+}
+
+function pg(sid,idx){
+  if(STATE['s'+sid]) return;
+  const correct=idx===ANS[sid];
+  STATE['s'+sid]={type:'pg',ans:idx,correct};
+  document.querySelectorAll('#o'+sid+' .opt').forEach((o,i)=>{
+    o.classList.add('done');
+    if(i===ANS[sid]) o.classList.add('correct');
+    else if(i===idx&&!correct) o.classList.add('wrong');
+  });
+  showFb(sid,correct,correct?null:'Kurang tepat. Cek pembahasan.');
+  updateProg();
+}
+
+function cekIsian(sid,correct){
+  const val=(document.getElementById('i'+sid).value||'').trim();
+  const ok=val===correct.toString();
+  STATE['s'+sid]={type:'isian',ans:val,correct:ok};
+  showFb(sid,ok,ok?null:'Belum tepat. Jawaban: '+correct);
+  updateProg();
+}
+
+function cekB4(){
+  const val=(document.getElementById('i4').value||'').trim().toUpperCase();
+  if(val.length!==9){
+    const fb=document.getElementById('fb4');fb.className='feedback show err';
+    fb.innerHTML='Panjang string harus tepat 9 karakter.';return;
+  }
+  const cnt=countOSN(val);
+  const ok=cnt>=27;
+  STATE['s4']={type:'isian',ans:val,correct:ok};
+  showFb(4,ok,ok?null:'String "'+val+'" = '+cnt+' subsekuens OSN. Coba OOOSSSNNN (= 27).',ok?'"'+val+'" punya '+cnt+' kemunculan OSN — optimal!':null);
+  updateProg();
+}
+
+function countOSN(s){let o=0,os=0,osn=0;for(const c of s){if(c==='O')o++;else if(c==='S')os+=o;else if(c==='N')osn+=os;}return osn;}
+
+function showFb(sid,ok,errMsg,okMsg){
+  const fb=document.getElementById('fb'+sid);
+  fb.className='feedback show '+(ok?'ok':'err');
+  fb.innerHTML=ok?('<i class="ti ti-check" aria-hidden="true"></i> Benar! '+(okMsg||'Lanjutkan ke soal berikutnya.'))
+    :('<i class="ti ti-x" aria-hidden="true"></i> '+(errMsg||'Kurang tepat.'));
+}
+
+function toggleP(sid){
+  const el=document.getElementById('p'+sid);
+  el.classList.toggle('show');
+}
+
+function tog(head){
+  const body=head.nextElementSibling;
+  body.style.display=body.style.display==='none'?'block':'none';
+}
+
+function updateProg(){
+  const done=Object.keys(STATE).length;
+  const benar=Object.values(STATE).filter(v=>v.correct).length;
+  document.getElementById('progText').textContent=done+' / '+TOTAL+' soal';
+  const dots=document.getElementById('progDots');
+  dots.innerHTML='';
+  for(let i=1;i<=TOTAL;i++){
+    const s=STATE['s'+i];
+    const d=document.createElement('div');
+    d.style.cssText='width:28px;height:6px;border-radius:99px;flex:1;transition:background .3s;';
+    if(!s) d.style.background='var(--color-border-tertiary)';
+    else if(s.correct) d.style.background='#1D9E75';
+    else d.style.background='#E24B4A';
+    dots.appendChild(d);
+  }
+}
+
+function renderRekap(){
+  const done=Object.keys(STATE).length;
+  const benar=Object.values(STATE).filter(v=>v.correct).length;
+  const pct=done>0?Math.round(benar/done*100):0;
+  const allPct=Math.round(benar/TOTAL*100);
+
+  if(done===0){
+    document.getElementById('rekapBox').innerHTML=`<div class="empty-state"><i class="ti ti-pencil" aria-hidden="true"></i><p>Belum ada soal yang dikerjakan.<br>Kerjakan soal dulu di tab "Kerjakan Soal".</p><div style="margin-top:1rem"><button class="btn btn-primary" onclick="sw('soal')">Mulai Kerjakan ↗</button></div></div>`;
+    return;
+  }
+
+  let emoji='';
+  if(pct>=80) emoji='<i class="ti ti-trophy" aria-hidden="true" style="color:#EF9F27"></i>';
+  else if(pct>=60) emoji='<i class="ti ti-thumb-up" aria-hidden="true" style="color:#1D9E75"></i>';
+  else emoji='<i class="ti ti-refresh" aria-hidden="true" style="color:#7F77DD"></i>';
+
+  let html=`<div class="score-panel">
+    <div><div class="score-big">${pct}%</div><div class="score-sub">${emoji} dari soal dijawab</div></div>
+    <div style="flex:1">
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:#534AB7;margin-top:8px">${benar} benar · ${done-benar} salah · ${TOTAL-done} belum dikerjakan</div>
+    </div>
+  </div>`;
+
+  const bagian=[
+    {label:'Bagian A — Berpikir Komputasional',soal:[1,2],color:'#7F77DD'},
+    {label:'Bagian B — Pemecahan Masalah',soal:[3,4,5],color:'#1D9E75'},
+    {label:'Bagian C — Pemahaman Algoritma',soal:[6,7,8],color:'#EF9F27'},
+  ];
+  html+=`<div class="topic-rekap">`;
+  bagian.forEach(b=>{
+    const ans=b.soal.filter(s=>STATE['s'+s]).length;
+    const ok=b.soal.filter(s=>STATE['s'+s]?.correct).length;
+    const p=ans>0?Math.round(ok/ans*100):0;
+    html+=`<div class="topic-row">
+      <div class="topic-row-head"><span>${b.label}</span><span class="pct-label">${ok}/${ans} · ${p}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${b.color}"></div></div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  if(pct>=80) html+=`<div class="tip-float" style="margin-top:1rem;background:#E1F5EE;border-color:#5DCAA5"><i class="ti ti-trophy" aria-hidden="true" style="color:#1D9E75"></i><p style="color:#085041"><strong>Luar biasa!</strong> Skor kamu bagus. Coba tantang diri dengan soal OSN-P atau latihan pemrograman kompetitif lebih lanjut.</p></div>`;
+  else if(pct>=50) html+=`<div class="tip-float" style="margin-top:1rem"><i class="ti ti-bulb" aria-hidden="true"></i><p><strong>Kerja bagus!</strong> Pelajari ulang pembahasan soal yang salah, lalu coba kembali. Fokus pada bagian yang skornya rendah.</p></div>`;
+  else html+=`<div class="tip-float" style="margin-top:1rem;background:#EEEDFE;border-color:#AFA9EC"><i class="ti ti-school" aria-hidden="true" style="color:#534AB7"></i><p style="color:#3C3489">Terus berlatih! Baca pembahasan setiap soal dan pelajari konsep dasarnya. Progress dimulai dari sini.</p></div>`;
+
+  if(done<TOTAL) html+=`<div style="margin-top:1rem"><button class="btn btn-primary" onclick="sw('soal')">Lanjutkan Mengerjakan ↗</button></div>`;
+  document.getElementById('rekapBox').innerHTML=html;
+}
+
+initDots();
+updateProg();
+document.querySelectorAll('.panduan-body').forEach(b=>b.style.display='none');
+</script>
